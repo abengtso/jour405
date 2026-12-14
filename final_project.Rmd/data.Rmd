@@ -1,49 +1,40 @@
 ---
-title: "College Price v Graduation Rate"
+title: "data"
 output: html_document
 ---
+AUDREY BENGTSON - JOUR450
 Overall: 
-
 I want to examine whether colleges with higher tuition costs have higher graduation rates. Another question I want to explore is whether the average net price students pay has a relationship with graduation rates. 
 
 As I have continued this project, it has been narrowed down to public and private nonprofit institutions, evaluating each seperately if higher tuition results in higher graduation rates and then comparing. 
 
 1. Descriptive Statistics
-
 I plan to calculate basic descriptive statistics, including the mean, median, minimum, and maximum tuition costs and graduation rates. This will help me understand my dataset and identify differences between colleges. 
 
 2. Correlation Tests
-
 I plan to use correlation tests to examine the relationship between tuition costs and graduation rates. I have already started using the cor.test() function in R to examine this relationship. 
 
 3. Scatterplots
-
 I plan to use ggplot() to create scatterplots showing the relationship between tuition and graduation rates. I have already created a basic scatterplot, but I also want to add a trend line to make the relationship easier to understand. 
 
 4. T-Tests
-
-I may use a t-test to determine whether the difference in average graduation rates between public and private nonprofit colleges is statistically significant. 
-
-I did not end up doing this.
+I may use a t-test to determine whether the difference in average graduation rates between public and private nonprofit colleges is statistically significant. I did not end up doing this.
 
 5. Linear Regression
-
 I also want to try a linear regression model using lm() to examine whether tuition costs help predict graduation rates. 
 
 6. Data Cleaning 
-
 Before completing my analyses, I will check for missing values and make sure the variables are formatted correctly. 
 
 Expected Findings:
-
 I expect to find some relationship between tuition costs and graduation rates, although I am not sure how strong it will be. 
 
 
-
-READING DATA:
+READING DATA: 
 The full Scorecard file is very large, so I couldn't do it the normal way, I used google to look up this alternative way (file.choose). The data folder should be in the github folder and shared with you. 
 ```{r}
 library(tidyverse)
+
 
 college_data <- read_csv(file.choose())
 
@@ -66,6 +57,7 @@ college_clean <- mutate(college_clean,
   net_price = if_else(CONTROL == 1, NPT4_PUB, NPT4_PRIV),
   graduation_rate = C150_4)
 
+
 public <- filter(college_clean, college_type == "Public")
 private <- filter(college_clean, college_type == "Private nonprofit")
 
@@ -75,53 +67,65 @@ summary(private$net_price)
 summary(private$graduation_rate)
 
 ```
+
 ORGANIZING DATA:
 Now the data is simplified and organized into different groups and I got the min, mean and max's. I found that private nonprofit colleges usually cost more and graduate more students than public colleges. The middle net price is about 22,500 at private colleges and 13,000 at public ones. The middle graduation rate is 57% at private colleges and 45% at public ones.
+
 
 
 GRAPH:
 A scatterplot shows each college as a dot. The lines show the overall trend for each type.
 
 ```{r}
+
 ggplot(college_clean, aes(net_price, graduation_rate, color = college_type)) +
   geom_point() +
   geom_smooth(method = "lm")
 ```
+
 GRAPH:
 As net price goes up, graduation rates tend to go up as well. The public school line is steeper than the private nonprofit one. The dots are also spread far from the lines, which I find interesting.
+
 
 
 CORRELATION:
 A correlation measures how closely two things move together, from -1 to 1. A number near 0 meaning little connection.
 
 ```{r}
+
 cor.test(public$net_price, public$graduation_rate)
 cor.test(private$net_price, private$graduation_rate)
 ```
+
 CORRELATION: 
 From this, I found that price and graduation rates have a positive relationship at both public colleges (0.40) and private nonprofit colleges (0.37). Both p-values are below 0.05, so I think they are unlikely to be a coincidence. The two correlations are similar, with public colleges slightly higher. However, I do not think this proves that higher prices mean more students will graduate. 
+
 
 
 REGRESSION: 
 A regression checks whether the relationship between net price and graduation rate is different for the two types of colleges.
 
 ```{r}
+
 model <- lm(graduation_rate ~ net_price * college_type, data = college_clean)
 summary(model)
 ```
+
 REGRESSION: 
 From this, I found that colleges that cost more tend to graduate more students. This is stronger at public colleges than at private nonprofits. For every extra $1,000, graduation rates are about 1.2 points higher at public colleges and 0.8 points higher at private ones. However, I don't think this proves that price causes this graduation rate difference. 
+
 
 ERRORS: 
 I didn't have any error codes come up because I stuck to what we know and used basic code. The only issue I came across was that my .csv file with all the data was too large to put into RStudio, so I had to use a different method, (file.choose) to get the data in here. To do that, I just looked up online alternative methods for getting big files into RStudio. 
 
+
 STORY PITCH: 
 Headline: Pricier Colleges Tend to Graduate More Students, Especially Public Ones
 
-Summary: Students and families often question whether a more expensive college is worth it. I looked at over 2,000 public and private nonprofit four-year colleges using College Scorecard data. I want to report a story on how graduation rates rise with net price.
+Summary:  Students and families often question whether a more expensive college is worth it. I looked at over 2,000 public and private nonprofit four-year colleges using College Scorecard data. I want to report a story on how graduation rates rise with net price.
 
-Main Findings: Colleges with higher net prices tend to have higher graduation rates. The correlation was moderate... 0.40 for public colleges and 0.37 for private nonprofits. For every extra $1,000 in net price, graduation rates were about 1.2 percentage points higher at public colleges and 0.8 points higher at private nonprofits. 
+Main Findings:  Colleges with higher net prices tend to have higher graduation rates. The correlation was moderate... 0.40 for public colleges and 0.37 for private nonprofits. For every extra $1,000 in net price, graduation rates were about 1.2 percentage points higher at public colleges and 0.8 points higher at private nonprofits. 
 
-Potential Problems: This does not prove that paying more causes students to graduate. Family income, admission standards and college resources could explain the pattern, but that wasn't tested here. The graduation rate only counts students who started full time for the first time, it leaves out transfer students.
+Potential Problems:  This does not prove that paying more causes students to graduate. Family income, admission standards and college resources could explain the pattern, but that wasn't tested here. The graduation rate only counts students who started full time for the first time, it leaves out transfer students.
 
-Reporting Plan: Interview a higher education researcher about what else could explain the results. Interview financial aid officers at a public college and a private nonprofit college. Interview students about how cost affects whether they stay in school. Find colleges with low net prices and high graduation rates, and ask what they are doing. Talk to high school students and their families about if this research and data helps them decide on picking a school based on price and graduation rates. 
+Reporting Plan:  Interview a higher education researcher about what else could explain the results. Interview financial aid officers at a public college and a private nonprofit college. Interview students about how cost affects whether they stay in school. Find colleges with low net prices and high graduation rates, and ask what they are doing. Talk to high school students and their families about if this research and data helps them decide on picking a school based on price and graduation rates. 
